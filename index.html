@@ -909,10 +909,8 @@ const CONFIG = {
   // Día en que se conocieron. Cambia la hora si te acuerdas de la exacta.
   fechaInicio: "2026-10-03T09:00:00-06:00",
 
-  // Archivos junto a este index. Sin extensión, la página prueba las comunes
-  // (.jpg, .jpeg, .png, .webp / .mp4, .mov, .webm). También puedes escribir
-  // el nombre completo, por ejemplo "LiderLab.mp4".
-  archivos: { video: "LiderLab", foto1: "EEAS1", foto2: "EEAS2" },
+  // Archivos exactos en tu repositorio de GitHub
+  archivos: { video: "LiderLab.mp4", foto1: "EEAS1.jpeg", foto2: "EEAS2.jpeg" },
 
   // Lo que aparece atrás de cada foto
   reversos: [
@@ -1120,7 +1118,7 @@ function observa() {
    Video y fotos
    ===================================================== */
 function cargaMedio(el, nombre, extensiones, bien) {
-  const lista = /\.\w{2,4}$/.test(nombre) ? [""] : extensiones;
+  const lista = /\.\w{2,5}$/.test(nombre) ? [""] : ["", ...extensiones];
   let i = 0, listo = false;
   const prueba = () => {
     if (listo) return;
@@ -1140,7 +1138,7 @@ let videoListo = false, seVe = null, pausaManual = calmado, relojAura;
 video.muted = true;
 
 function cargaTodo() {
-  const deFoto = [".jpg", ".jpeg", ".png", ".webp", ".JPG", ".JPEG", ".PNG"];
+  const deFoto = [".jpeg", ".jpg", ".png", ".webp", ".JPEG", ".JPG", ".PNG"];
   [1, 2].forEach(n => {
     const img = $("foto" + n);
     $("atras" + n).textContent = CONFIG.reversos[n - 1];
@@ -1568,6 +1566,15 @@ enanos.forEach((e, i) => {
     $("j-ch").textContent = "🍫 " + chocos;
     $("j-vi").textContent = "💚".repeat(vidas) + "🖤".repeat(3 - vidas);
   };
+  const reinicia = () => {
+    y = H * .42; vy = 0; km = 0; vidas = 3; chocos = 0; inmune = 0; falta = .8; cosas = [];
+    estado = "listo";
+    $("j-tit").textContent = "¿Lista para volar?";
+    $("j-txt").textContent = "Toca la pantalla o presiona espacio para aletear.";
+    $("j-ini").textContent = "Despegar";
+    $("letrero").hidden = false;
+    marcador();
+  };
   const empieza = () => {
     y = H * .42; vy = -200; km = 0; vidas = 3; chocos = 0; inmune = 0; falta = .8; cosas = [];
     estado = "vuela";
@@ -1706,6 +1713,7 @@ enanos.forEach((e, i) => {
   $("j-ini").addEventListener("click", empieza);
   addEventListener("resize", mideLienzo);
   mideLienzo();
+  reinicia();
 }
 
 /* =====================================================
