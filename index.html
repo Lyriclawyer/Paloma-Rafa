@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Paloma | De SLP a MTY</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Colores de su pañoleta */
+      --palo-negro: #121212;
+      --palo-verde: #9be12c;
+      --palo-blanco: #f8f9fa;
+      /* Colores de tu pañoleta */
+      --rafa-amarillo: #f6c90e;
+      --rafa-verde: #1b994b;
+      --rafa-azul: #1f4f9c;
+      --rafa-rojo: #d93838;
+      /* Base */
+      --bg: #0f1115;
+      --card-bg: #181b22;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Cinta superior con los colores de las dos pañoletas */
+    .scarf-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      display: flex;
+      z-index: 1000;
+    }
+    .scarf-left {
+      flex: 1;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--palo-negro),
+        var(--palo-negro) 12px,
+        var(--palo-blanco) 12px,
+        var(--palo-blanco) 20px,
+        var(--palo-verde) 20px,
+        var(--palo-verde) 28px
+      );
+    }
+    .scarf-right {
+      flex: 1;
+      background: repeating-linear-gradient(
+        45deg,
+        var(--rafa-amarillo),
+        var(--rafa-amarillo) 12px,
+        var(--rafa-verde) 12px,
+        var(--rafa-verde) 20px,
+        var(--rafa-azul) 20px,
+        var(--rafa-azul) 28px,
+        var(--rafa-rojo) 28px,
+        var(--rafa-rojo) 36px
+      );
+    }
+
+    /* Pantalla de bloqueo */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1d2230, var(--bg));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lock-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .lock-card h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+    .lock-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+    .lock-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f1115;
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .lock-input:focus {
+      border-color: var(--palo-verde);
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--palo-verde), var(--rafa-amarillo));
+      color: #0f1115;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .error-msg {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    /* Contenido principal */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 64px 20px 80px;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(155, 225, 44, 0.12);
+      color: var(--palo-verde);
+      border: 1px solid rgba(155, 225, 44, 0.3);
+      margin-bottom: 16px;
+    }
+    header.hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.3rem;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    header.hero p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    section {
+      margin-bottom: 48px;
+    }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::before {
+      content: '';
+      width: 6px;
+      height: 22px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--palo-verde), var(--rafa-azul));
+    }
+
+    /* Tarjetas generales */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    /* Distancia y contador */
+    .route-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .route-line {
+      flex: 1;
+      height: 2px;
+      margin: 0 14px;
+      border-top: 2px dashed rgba(255, 255, 255, 0.25);
+    }
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+    .counter-item {
+      background: #0f1115;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 8px;
+    }
+    .counter-num {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--palo-verde);
+    }
+    .counter-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Línea del tiempo */
+    .timeline {
+      border-left: 2px solid rgba(255, 255, 255, 0.12);
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .timeline-item {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -29px;
+      top: 22px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--palo-verde);
+      border: 2px solid var(--bg);
+    }
+    .timeline-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--rafa-amarillo);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .timeline-item h3 {
+      font-size: 1.05rem;
+      margin: 4px 0 6px;
+    }
+    .timeline-item p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Botón de emergencia */
+    .emergency-box {
+      text-align: center;
+    }
+    .emergency-output {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f1115;
+      border: 1px dashed rgba(155, 225, 44, 0.4);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    /* Cuponera */
+    .coupons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .coupon {
+      background: var(--card-bg);
+      border: 1px dashed rgba(246, 201, 14, 0.45);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .coupon h4 {
+      font-size: 1rem;
+      color: var(--rafa-amarillo);
+    }
+    .coupon p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .coupon button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--palo-verde);
+      background: transparent;
+      color: var(--palo-verde);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .coupon button:hover {
+      background: var(--palo-verde);
+      color: #0f1115;
+    }
+    .coupon button.claimed {
+      border-color: var(--muted);
+      color: var(--muted);
+      cursor: default;
+    }
+
+    /* Carta digital */
+    .letter-card {
+      background: #fdfbf7;
+      color: #1e293b;
+      border-radius: 16px;
+      padding: 32px 26px;
+      border: 4px solid #e2e8f0;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+    .letter-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+      color: #0f172a;
+    }
+    .letter-card p {
+      margin-bottom: 14px;
+    }
+    .letter-sign {
+      margin-top: 22px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scarf-bar">
+    <div class="scarf-left"></div>
+    <div class="scarf-right"></div>
+  </div>
+
+  <!-- Pantalla de acceso -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <h1>Acceso Exclusivo</h1>
+      <p>Escribe la palabra secreta que solo tú y yo entendemos (pista: nuestro tema favorito en las llamadas).</p>
+      <input type="text" id="password-input" class="lock-input" placeholder="Contraseña..." autocomplete="off" />
+      <button class="btn" onclick="unlockPage()">Abrir mi regalo</button>
+      <div id="error-msg" class="error-msg"></div>
+    </div>
+  </div>
+
+  <main>
+    <header class="hero">
+      <div class="badge">LiderLab • EEAS • SLP ↔ MTY</div>
+      <h1>Para Paloma</h1>
+      <p>Un rincón hecho desde cero con los detalles que solo tú y yo conocemos.</p>
+    </header>
+
+    <!-- Sección de Distancia y Contador -->
+    <section>
+      <h2 class="section-title">De San Luis a Monterrey</h2>
+      <div class="card">
+        <div class="route-box">
+          <span>📍 San Luis Potosí</span>
+          <div class="route-line"></div>
+          <span>⛰️ Cerro de la Silla</span>
+        </div>
+        <div class="counter-grid">
+          <div class="counter-item">
+            <div id="days" class="counter-num">0</div>
+            <div class="counter-label">Días</div>
+          </div>
+          <div class="counter-item">
+            <div id="hours" class="counter-num">0</div>
+            <div class="counter-label">Horas</div>
+          </div>
+          <div class="counter-item">
+            <div id="minutes" class="counter-num">0</div>
+            <div class="counter-label">Minutos</div>
+          </div>
+        </div>
+        <p style="text-align:center; color:var(--muted); font-size:0.8rem; margin-top:14px;">
+          Tiempo sumando recuerdos desde el LiderLab Nuevo León 2026
+        </p>
+      </div>
+    </section>
+
+    <!-- Línea del tiempo -->
+    <section>
+      <h2 class="section-title">Nuestra Bitácora</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="timeline-tag">Capítulo 1</span>
+          <h3>LiderLab Nuevo León 2026</h3>
+          <p>Donde aunque al principio no te caía tan bien, supe desde el primer momento que eras una gran chava.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-tag">Capítulo 2</span>
+          <h3>Las pláticas y llamadas</h3>
+          <p>Gracias por siempre escucharme, estar para mí y aguantar con paciencia aunque termine hablando de enanos albinos.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-tag">Capítulo 3</span>
+          <h3>Dos Pañoletas</h3>
+          <p>Un intercambio que vale muchísimo. Negro, blanco y verde limón con amarillo, verde, azul y rojo siempre presentes.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-tag">Capítulo 4</span>
+          <h3>El reencuentro en el EEAS</h3>
+          <p>De los mejores momentos del año: volver a coincidir, reír y seguir sumando historias.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Botón de emergencia -->
+    <section>
+      <h2 class="section-title">Botón de Emergencia</h2>
+      <div class="card emergency-box">
+        <div id="emergency-output" class="emergency-output">
+          Presiona el botón cuando tengas un día pesado en el trabajo de uñas o simplemente quieras sonreír.
+        </div>
+        <button class="btn" onclick="showRandomMessage()">Necesito un mensaje</button>
+      </div>
+    </section>
+
+    <!-- Cuponera -->
+    <section>
+      <h2 class="section-title">Vales Canjeables</h2>
+      <div class="coupons-grid">
+        <div class="coupon">
+          <div>
+            <h4>🥩 Carne Asada</h4>
+            <p>Válido por una buena carne asada la próxima vez que nos veamos en Monterrey o SLP.</p>
+          </div>
+          <button onclick="claimCoupon(this, 'Carne Asada')">Canjear vale</button>
+        </div>
+        <div class="coupon">
+          <div>
+            <h4>📞 Llamada Sin Límite</h4>
+            <p>Para chismear, desahogarse o hablar de enanos albinos sin ver el reloj.</p>
+          </div>
+          <button onclick="claimCoupon(this, 'Llamada Sin Límite')">Canjear vale</button>
+        </div>
+        <div class="coupon">
+          <div>
+            <h4>🍫 Chocolates Costanzo</h4>
+            <p>Una dotación extra enviada o entregada directamente desde San Luis Potosí.</p>
+          </div>
+          <button onclick="claimCoupon(this, 'Chocolates Costanzo')">Canjear vale</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Carta Digital -->
+    <section>
+      <h2 class="section-title">La Carta</h2>
+      <div class="letter-card">
+        <h3>Paloma,</h3>
+        <p>Me tomé el tiempo de hacer este espacio y tu hoja desde cero y con mucho cariño, porque una persona tan especial como tú no merecía una carta cualquiera. Cada detallito —nuestras pañoletas, la flor de lis, nuestro punto de encuentro en el LiderLab, mi San Luis y tu Cerro de la Silla— está puesto a propósito porque es nuestra historia.</p>
+        <p>Gracias de verdad por haberte cruzado en mi camino, porque hiciste que este año fuera completamente diferente y mucho mejor. Gracias por siempre apoyarme, por estar para mí y por todas esas buenas pláticas y llamadas que tanto disfruto (incluso cuando me escuchas con paciencia aunque siempre termine hablando de enanos albinos).</p>
+        <p>Desde el LiderLab supe que eras una gran chava. Aunque al principio no te caía tan bien, me da muchísimo gusto haber tenido la oportunidad de demostrarte quién soy realmente: una persona en quien puedes confiar a ojos cerrados y que siempre va a estar ahí para escucharte y apoyarte en todo. Disfruté muchísimo volver a verte en el EEAS; coincidir contigo otra vez fue de lo mejor.</p>
+        <p>Te admiro muchísimo. Eres disciplinada, echada para adelante, con un corazón enorme para servir en los scouts y con toda la determinación para sacar adelante tu propio negocio de uñas. Sé perfectamente que te espera muchísimo éxito.</p>
+        <p>Y aunque hoy nos separen los kilómetros entre San Luis Potosí y Monterrey, la distancia es solo un número en el mapa cuando las ganas de estar son reales. Siempre vas a contar conmigo.</p>
+        <div class="letter-sign">Siempre listo para ti,<br>Rafa</div>
+      </div>
+    </section>
+
+    <footer>
+      Hecho con cariño • De SLP a MTY • 2026
+    </footer>
+  </main>
+
+  <script>
+    // Contraseña (en minúsculas y sin espacios extra)
+    const PASSWORDS = ['enanos albinos', 'enanosalbinos', 'liderlab'];
+
+    function unlockPage() {
+      const input = document.getElementById('password-input').value.trim().toLowerCase();
+      const error = document.getElementById('error-msg');
+      if (PASSWORDS.includes(input)) {
+        document.getElementById('lock-screen').classList.add('hidden');
+      } else {
+        error.textContent = 'Esa no es, inténtalo de nuevo 😉';
+      }
+    }
+
+    document.getElementById('password-input').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') unlockPage();
+    });
+
+    // Contador desde septiembre 2026 (puedes ajustar el día exacto)
+    const startDate = new Date('2026-09-12T00:00:00');
+    function updateCounter() {
+      const now = new Date();
+      const diff = Math.max(0, now - startDate);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = hours;
+      document.getElementById('minutes').textContent = minutes;
+    }
+    updateCounter();
+    setInterval(updateCounter, 60000);
+
+    // Mensajes aleatorios del botón de emergencia
+    const messages = [
+      'Acuérdate de lo chingona que eres y todo lo que estás logrando con tu negocio de uñas.',
+      'Si tuviste un día pesado, respira hondo y mándame mensaje para chismear o quejarnos.',
+      'Siempre listo para escucharte, incluso si toca hablar de enanos albinos otra vez.',
+      'De San Luis a Monterrey hay kilómetros, pero para ti siempre estoy a un mensaje de distancia.',
+      'No se te olvide que desde el LiderLab ya sabía que tenías muchísimo éxito por delante.',
+      'Tómate un agua, descansa las manos y cómete un chocolate Costanzo.'
+    ];
+
+    function showRandomMessage() {
+      const output = document.getElementById('emergency-output');
+      const random = messages[Math.floor(Math.random() * messages.length)];
+      output.textContent = random;
+    }
+
+    // Canjear cupón
+    function claimCoupon(button, title) {
+      if (button.classList.contains('claimed')) return;
+      button.classList.add('claimed');
+      button.textContent = '¡Canjeado!';
+      alert(`¡Vale de "${title}" desbloqueado! Tómale captura y mándaselo a Rafa para cobrarlo.`);
+    }
+  </script>
+</body>
+</html>
